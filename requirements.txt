@@ -1,8 +1,0 @@
-
-groq
-pypdf
-sentence-transformers
-faiss-cpu
-gradio
-numpy
-python-dotenv
