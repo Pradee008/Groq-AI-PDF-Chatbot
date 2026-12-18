@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuMind AI - PDF Chatbot</title>
+  <style>
+    :root {
+      --bg: #0b1020; --panel: #17243d; --panel2: #111a30;
+      --accent: #55d6ff; --text: #f5f7fb; --muted: #c4c9d8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: Arial, sans-serif; background: var(--bg); color: var(--text); }
+    header {
+      position: sticky; top: 0; z-index: 5; display: flex;
+      justify-content: space-between; align-items: center; gap: 20px;
+      padding: 20px 8%; background: var(--panel2);
+    }
+    .logo { color: var(--accent); font-size: 24px; font-weight: 700; }
+    nav { display: flex; gap: 22px; flex-wrap: wrap; }
+    nav a { color: var(--text); text-decoration: none; }
+    nav a:hover { color: var(--accent); }
+    .hero {
+      text-align: center; padding: 100px 20px;
+      background: linear-gradient(135deg, #111a30, #172b50);
+    }
+    .hero h1 { font-size: clamp(32px, 5vw, 52px); margin-bottom: 18px; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--muted); margin-bottom: 28px; line-height: 1.6; }
+    .button, button {
+      display: inline-block; border: 0; border-radius: 8px; padding: 13px 20px;
+      background: #12b8e8; color: #06101c; font-weight: 700; cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover, .button:hover { background: #6de2ff; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    section { padding: 65px 8%; text-align: center; }
+    h2 { font-size: 30px; margin-bottom: 28px; }
+    .features { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+    .feature-card {
+      width: 250px; padding: 28px; border-radius: 12px; background: var(--panel);
+      transition: transform .2s ease;
+    }
+    .feature-card:hover { transform: translateY(-6px); }
+    .feature-card p { color: var(--muted); margin-top: 12px; line-height: 1.5; }
+    .workspace { max-width: 760px; margin: 18px auto; padding: 25px; border-radius: 14px; background: var(--panel); }
+    input[type=file] { display: block; max-width: 100%; margin: 18px auto; color: var(--text); }
+    #upload-status { color: var(--accent); margin-top: 14px; line-height: 1.5; }
+    #messages {
+      height: 310px; overflow-y: auto; text-align: left; padding: 14px;
+      margin: 18px 0; border-radius: 10px; background: var(--bg);
+    }
+    .message { padding: 12px; margin: 10px 0; border-radius: 9px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .bot { background: #203858; }
+    .user { background: #075985; text-align: right; }
+    form { display: flex; gap: 10px; }
+    #question {
+      flex: 1; min-width: 0; padding: 13px; border-radius: 8px;
+      border: 1px solid #40516d; background: var(--bg); color: white;
+    }
+    .about p { max-width: 700px; margin: auto; color: var(--muted); line-height: 1.7; }
+    footer { text-align: center; padding: 24px; background: var(--panel2); color: #9caec5; }
+    @media (max-width: 600px) {
+      header { flex-direction: column; }
+      nav { justify-content: center; gap: 14px; }
+      form { flex-direction: column; }
+      .hero { padding: 75px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">📘 DocuMind AI</div>
+    <nav>
+      <a href="#home">Home</a><a href="#features">Features</a>
+      <a href="#chatbot">Chatbot</a><a href="#about">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <h1>Chat With Your <span>PDF Documents</span></h1>
+      <p>Upload a PDF and ask questions about its content with Groq AI.</p>
+      <a class="button" href="#chatbot">Start Chatting</a>
+    </section>
+
+    <section id="features">
+      <h2>Powerful Features</h2>
+      <div class="features">
+        <article class="feature-card"><h3>📄 PDF Upload</h3><p>Upload one or more PDF documents.</p></article>
+        <article class="feature-card"><h3>🤖 AI Answers</h3><p>Ask questions and get answers based on your documents.</p></article>
+        <article class="feature-card"><h3>⚡ Smart Search</h3><p>Retrieve relevant passages from your PDF content.</p></article>
+      </div>
+    </section>
+
+    <section id="chatbot">
+      <h2>AI PDF Chatbot</h2>
+      <div class="workspace">
+        <h3>Upload your PDF</h3>
+        <input id="pdf-files" type="file" accept=".pdf,application/pdf" multiple>
+        <button id="process-btn" type="button">Upload &amp; Process PDF</button>
+        <p id="upload-status" role="status">Choose a PDF file to begin.</p>
+      </div>
+
+      <div class="workspace">
+        <h3>Ask your questions</h3>
+        <div id="messages" aria-live="polite">
+          <div class="message bot">Hello! Upload and process a PDF, then ask me a question.</div>
+        </div>
+        <form id="chat-form">
+          <input id="question" type="text" placeholder="Ask something about your PDF..." required>
+          <button id="send-btn" type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <h2>About DocuMind AI</h2>
+      <p>DocuMind AI is a PDF question-answering website. Its Python backend extracts PDF text, searches relevant passages, and uses Groq AI to generate responses.</p>
+    </section>
+  </main>
+
+  <footer>© 2026 DocuMind AI | Powered by Groq AI</footer>
+
+  <script>
+    const fileInput = document.getElementById("pdf-files");
+    const processBtn = document.getElementById("process-btn");
+    const uploadStatus = document.getElementById("upload-status");
+    const chatForm = document.getElementById("chat-form");
+    const questionInput = document.getElementById("question");
+    const messages = document.getElementById("messages");
+    const sendBtn = document.getElementById("send-btn");
+    let history = [];
+
+    function addMessage(text, role) {
+      const item = document.createElement("div");
+      item.className = `message ${role}`;
+      item.textContent = text;
+      messages.appendChild(item);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    processBtn.addEventListener("click", async () => {
+      if (!fileInput.files.length) {
+        uploadStatus.textContent = "Please choose at least one PDF file.";
+        return;
+      }
+      const formData = new FormData();
+      for (const file of fileInput.files) formData.append("files", file);
+
+      processBtn.disabled = true;
+      uploadStatus.textContent = "Uploading and processing PDF...";
+      try {
+        const response = await fetch("/api/upload", { method: "POST", body: formData });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "PDF upload failed.");
+        uploadStatus.textContent = data.message || "PDF processed successfully.";
+        history = [];
+        messages.replaceChildren();
+        addMessage("Your PDF is ready. Ask me anything about it!", "bot");
+      } catch (error) {
+        uploadStatus.textContent = error.message;
+      } finally {
+        processBtn.disabled = false;
+      }
+    });
+
+    chatForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const question = questionInput.value.trim();
+      if (!question) return;
+
+      addMessage(question, "user");
+      questionInput.value = "";
+      sendBtn.disabled = true;
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, history })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Unable to get an answer.");
+        const answer = data.answer || "No answer received.";
+        addMessage(answer, "bot");
+        history.push({ role: "user", content: question });
+        history.push({ role: "assistant", content: answer });
+      } catch (error) {
+        addMessage(error.message, "bot");
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
