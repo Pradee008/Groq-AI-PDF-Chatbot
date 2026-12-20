@@ -4,18 +4,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Chatbot</title>
+<title>AI PDF Chatbot</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <style>
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
     font-family: Arial, sans-serif;
 }
 
 body {
-    background: linear-gradient(135deg, #10152e, #25245a);
+    background: linear-gradient(135deg,#141e30,#243b55);
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -23,56 +25,75 @@ body {
     padding: 15px;
 }
 
-.chat-container {
+.container {
     width: 100%;
-    max-width: 450px;
-    height: 650px;
-    background: #ffffff;
-    border-radius: 18px;
+    max-width: 750px;
+    height: 90vh;
+    background: white;
+    border-radius: 15px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+    box-shadow: 0 5px 25px #0005;
 }
 
-.header {
+header {
     background: #5145cd;
     color: white;
-    padding: 22px;
+    padding: 20px;
     text-align: center;
 }
 
-.header h2 {
-    margin-bottom: 5px;
+header p {
+    font-size: 13px;
+    margin-top: 6px;
 }
 
-.header p {
+.upload-section {
+    padding: 18px;
+    text-align: center;
+    background: #f1f2ff;
+    border-bottom: 1px solid #ddd;
+}
+
+.upload-section input {
+    margin-top: 12px;
+    max-width: 100%;
+}
+
+#fileName {
+    margin-top: 10px;
     font-size: 13px;
-    color: #e0ddff;
+    color: green;
+}
+
+#status {
+    margin-top: 7px;
+    font-size: 13px;
+    color: #5145cd;
 }
 
 .chat-box {
     flex: 1;
-    padding: 18px;
     overflow-y: auto;
-    background: #f6f7fb;
+    padding: 18px;
+    background: #fafaff;
 }
 
 .message {
-    padding: 12px 15px;
-    margin-bottom: 14px;
-    border-radius: 13px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 10px;
     max-width: 85%;
-    font-size: 14px;
     line-height: 1.5;
+    font-size: 14px;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
 .bot {
-    background: #e6e5ff;
+    background: #e5e5ff;
     color: #222;
-    align-self: flex-start;
-    margin-right: auto;
 }
 
 .user {
@@ -81,46 +102,45 @@ body {
     margin-left: auto;
 }
 
-.input-area {
+.input-section {
     display: flex;
     padding: 15px;
     gap: 10px;
     border-top: 1px solid #ddd;
 }
 
-.input-area input {
+.input-section input {
     flex: 1;
+    min-width: 0;
     padding: 13px;
     border: 1px solid #ccc;
-    border-radius: 10px;
+    border-radius: 8px;
     outline: none;
-    font-size: 14px;
-    min-width: 0;
 }
 
-.input-area input:focus {
-    border-color: #5145cd;
-}
-
-.input-area button {
+button {
+    padding: 12px 18px;
+    border: none;
     background: #5145cd;
     color: white;
-    border: none;
-    padding: 12px 18px;
-    border-radius: 10px;
+    border-radius: 8px;
     cursor: pointer;
 }
 
-.input-area button:hover {
-    background: #392da8;
+button:hover {
+    background: #352aa0;
 }
 
-.footer {
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+footer {
     text-align: center;
-    padding: 9px;
+    padding: 10px;
     font-size: 11px;
-    color: #777;
-    background: white;
+    color: gray;
 }
 
 </style>
@@ -128,135 +148,218 @@ body {
 
 <body>
 
-<div class="chat-container">
+<div class="container">
 
-    <div class="header">
-        <h2>🤖 AI Chatbot</h2>
-        <p>Your Smart Virtual Assistant</p>
+<header>
+    <h2>📚 AI PDF Chatbot</h2>
+    <p>Upload your PDF and ask questions!</p>
+</header>
+
+<div class="upload-section">
+
+    <h3>Upload PDF File</h3>
+
+    <input type="file"
+           id="pdfFile"
+           accept=".pdf,application/pdf">
+
+    <div id="fileName"></div>
+    <div id="status">Please upload a PDF to start.</div>
+
+</div>
+
+<div class="chat-box" id="chatBox">
+
+    <div class="message bot">
+        Hello! 👋
+
+        Welcome to AI PDF Chatbot.
+
+        Upload a PDF and ask questions
+        about its content.
     </div>
 
-    <div class="chat-box" id="chatBox">
-        <div class="message bot">
-            Hello! 👋 Welcome to AI Chatbot.
-            <br>How can I help you today?
-        </div>
-    </div>
+</div>
 
-    <div class="input-area">
-        <input
-            type="text"
-            id="userInput"
-            placeholder="Type your message..."
-            autocomplete="off"
-        >
-        <button onclick="sendMessage()">Send</button>
-    </div>
+<div class="input-section">
 
-    <div class="footer">
-        AI Chatbot Website | Created using HTML, CSS & JavaScript
-    </div>
+    <input type="text"
+           id="question"
+           placeholder="Ask something about your PDF..."
+           disabled>
+
+    <button id="sendBtn"
+            onclick="sendMessage()"
+            disabled>
+        Send
+    </button>
+
+</div>
+
+<footer>
+    AI PDF Chatbot | HTML CSS JavaScript
+</footer>
 
 </div>
 
 <script>
 
-function sendMessage() {
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-    let input = document.getElementById("userInput");
-    let message = input.value.trim();
+let pdfText = "";
 
-    if (message === "") {
+const fileInput = document.getElementById("pdfFile");
+const statusText = document.getElementById("status");
+const questionInput = document.getElementById("question");
+const sendBtn = document.getElementById("sendBtn");
+const chatBox = document.getElementById("chatBox");
+
+fileInput.addEventListener("change", async function(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (file.type !== "application/pdf") {
+        statusText.textContent = "Please select a valid PDF.";
         return;
     }
 
-    addMessage(message, "user");
+    pdfText = "";
+    questionInput.disabled = true;
+    sendBtn.disabled = true;
 
-    input.value = "";
+    document.getElementById("fileName").textContent =
+        "Selected: " + file.name;
 
-    setTimeout(function() {
+    statusText.textContent = "Reading PDF...";
 
-        let response = getBotResponse(message);
+    try {
 
-        addMessage(response, "bot");
+        const buffer = await file.arrayBuffer();
 
-    }, 500);
-}
+        const pdf = await pdfjsLib.getDocument({
+            data: new Uint8Array(buffer)
+        }).promise;
+
+        for (let i = 1; i <= pdf.numPages; i++) {
+
+            const page = await pdf.getPage(i);
+
+            const content = await page.getTextContent();
+
+            const pageText = content.items
+                .map(item => item.str)
+                .join(" ");
+
+            pdfText += pageText + "\n";
+
+        }
+
+        if (!pdfText.trim()) {
+            statusText.textContent =
+                "No selectable text found. This may be a scanned PDF.";
+            return;
+        }
+
+        statusText.textContent =
+            "PDF successfully loaded! " +
+            pdf.numPages + " pages.";
+
+        questionInput.disabled = false;
+        sendBtn.disabled = false;
+
+        addMessage(
+            "Your PDF is ready! Ask me anything about its content.",
+            "bot"
+        );
+
+    } catch (error) {
+
+        statusText.textContent =
+            "Error reading PDF. Please try another file.";
+
+        console.error(error);
+
+    }
+
+});
 
 
-function addMessage(message, type) {
+function addMessage(text, type) {
 
-    let chatBox = document.getElementById("chatBox");
+    const div = document.createElement("div");
 
-    let messageDiv = document.createElement("div");
+    div.className = "message " + type;
+    div.textContent = text;
 
-    messageDiv.className = "message " + type;
-
-    messageDiv.textContent = message;
-
-    chatBox.appendChild(messageDiv);
+    chatBox.appendChild(div);
 
     chatBox.scrollTop = chatBox.scrollHeight;
+
 }
 
 
-function getBotResponse(message) {
+function getAnswer(question) {
 
-    let text = message.toLowerCase();
+    const words = question.toLowerCase()
+        .split(/\W+/)
+        .filter(word => word.length > 2);
 
-    if (text.includes("hello") || text.includes("hi")) {
-        return "Hello! Nice to meet you. How can I assist you?";
+    const sentences = pdfText.match(/[^.!?\n]+[.!?]?/g) || [];
+
+    const scored = sentences.map(sentence => {
+
+        const lower = sentence.toLowerCase();
+
+        const score = words.reduce((total, word) => {
+            return total + (lower.includes(word) ? 1 : 0);
+        }, 0);
+
+        return {
+            sentence: sentence.trim(),
+            score: score
+        };
+
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+
+    const results = scored
+        .filter(item => item.score > 0)
+        .slice(0, 5);
+
+    if (results.length === 0) {
+        return "I couldn't find a matching answer in the PDF. Try using different keywords.";
     }
 
-    else if (text.includes("your name")) {
-        return "I am your AI Chatbot Assistant!";
-    }
+    return "Here is some relevant information from your PDF:\n\n" +
+        results.map(item => "• " + item.sentence).join("\n\n");
 
-    else if (text.includes("how are you")) {
-        return "I am doing great! Thank you for asking.";
-    }
-
-    else if (text.includes("java")) {
-        return "Java is a popular programming language used to build applications.";
-    }
-
-    else if (text.includes("python")) {
-        return "Python is an easy-to-learn programming language used in AI, Data Science and automation.";
-    }
-
-    else if (text.includes("html")) {
-        return "HTML stands for HyperText Markup Language. It is used to create web pages.";
-    }
-
-    else if (text.includes("css")) {
-        return "CSS is used to style websites with colors, layouts and designs.";
-    }
-
-    else if (text.includes("javascript")) {
-        return "JavaScript makes websites interactive and dynamic.";
-    }
-
-    else if (text.includes("thank")) {
-        return "You're welcome! Happy to help you.";
-    }
-
-    else if (text.includes("bye")) {
-        return "Goodbye! Have a wonderful day.";
-    }
-
-    else if (text.includes("help")) {
-        return "Sure! Ask me about programming, technology, HTML, CSS, Java or Python.";
-    }
-
-    else {
-        return "That's an interesting question! I am currently a demo chatbot. Please ask me about programming or technology.";
-    }
 }
 
 
-// Send message using Enter key
+function sendMessage() {
 
-document.getElementById("userInput")
-.addEventListener("keydown", function(event) {
+    const question = questionInput.value.trim();
+
+    if (question === "" || pdfText === "") return;
+
+    addMessage(question, "user");
+
+    questionInput.value = "";
+
+    const answer = getAnswer(question);
+
+    setTimeout(function() {
+        addMessage(answer, "bot");
+    }, 400);
+
+}
+
+
+questionInput.addEventListener("keydown", function(event) {
 
     if (event.key === "Enter") {
         sendMessage();
