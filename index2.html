@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chatbot</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #10152e, #25245a);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.chat-container {
+    width: 100%;
+    max-width: 450px;
+    height: 650px;
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+}
+
+.header {
+    background: #5145cd;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+.header h2 {
+    margin-bottom: 5px;
+}
+
+.header p {
+    font-size: 13px;
+    color: #e0ddff;
+}
+
+.chat-box {
+    flex: 1;
+    padding: 18px;
+    overflow-y: auto;
+    background: #f6f7fb;
+}
+
+.message {
+    padding: 12px 15px;
+    margin-bottom: 14px;
+    border-radius: 13px;
+    max-width: 85%;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.bot {
+    background: #e6e5ff;
+    color: #222;
+    align-self: flex-start;
+    margin-right: auto;
+}
+
+.user {
+    background: #5145cd;
+    color: white;
+    margin-left: auto;
+}
+
+.input-area {
+    display: flex;
+    padding: 15px;
+    gap: 10px;
+    border-top: 1px solid #ddd;
+}
+
+.input-area input {
+    flex: 1;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    outline: none;
+    font-size: 14px;
+    min-width: 0;
+}
+
+.input-area input:focus {
+    border-color: #5145cd;
+}
+
+.input-area button {
+    background: #5145cd;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.input-area button:hover {
+    background: #392da8;
+}
+
+.footer {
+    text-align: center;
+    padding: 9px;
+    font-size: 11px;
+    color: #777;
+    background: white;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <div class="header">
+        <h2>🤖 AI Chatbot</h2>
+        <p>Your Smart Virtual Assistant</p>
+    </div>
+
+    <div class="chat-box" id="chatBox">
+        <div class="message bot">
+            Hello! 👋 Welcome to AI Chatbot.
+            <br>How can I help you today?
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input
+            type="text"
+            id="userInput"
+            placeholder="Type your message..."
+            autocomplete="off"
+        >
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <div class="footer">
+        AI Chatbot Website | Created using HTML, CSS & JavaScript
+    </div>
+
+</div>
+
+<script>
+
+function sendMessage() {
+
+    let input = document.getElementById("userInput");
+    let message = input.value.trim();
+
+    if (message === "") {
+        return;
+    }
+
+    addMessage(message, "user");
+
+    input.value = "";
+
+    setTimeout(function() {
+
+        let response = getBotResponse(message);
+
+        addMessage(response, "bot");
+
+    }, 500);
+}
+
+
+function addMessage(message, type) {
+
+    let chatBox = document.getElementById("chatBox");
+
+    let messageDiv = document.createElement("div");
+
+    messageDiv.className = "message " + type;
+
+    messageDiv.textContent = message;
+
+    chatBox.appendChild(messageDiv);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+
+function getBotResponse(message) {
+
+    let text = message.toLowerCase();
+
+    if (text.includes("hello") || text.includes("hi")) {
+        return "Hello! Nice to meet you. How can I assist you?";
+    }
+
+    else if (text.includes("your name")) {
+        return "I am your AI Chatbot Assistant!";
+    }
+
+    else if (text.includes("how are you")) {
+        return "I am doing great! Thank you for asking.";
+    }
+
+    else if (text.includes("java")) {
+        return "Java is a popular programming language used to build applications.";
+    }
+
+    else if (text.includes("python")) {
+        return "Python is an easy-to-learn programming language used in AI, Data Science and automation.";
+    }
+
+    else if (text.includes("html")) {
+        return "HTML stands for HyperText Markup Language. It is used to create web pages.";
+    }
+
+    else if (text.includes("css")) {
+        return "CSS is used to style websites with colors, layouts and designs.";
+    }
+
+    else if (text.includes("javascript")) {
+        return "JavaScript makes websites interactive and dynamic.";
+    }
+
+    else if (text.includes("thank")) {
+        return "You're welcome! Happy to help you.";
+    }
+
+    else if (text.includes("bye")) {
+        return "Goodbye! Have a wonderful day.";
+    }
+
+    else if (text.includes("help")) {
+        return "Sure! Ask me about programming, technology, HTML, CSS, Java or Python.";
+    }
+
+    else {
+        return "That's an interesting question! I am currently a demo chatbot. Please ask me about programming or technology.";
+    }
+}
+
+
+// Send message using Enter key
+
+document.getElementById("userInput")
+.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
